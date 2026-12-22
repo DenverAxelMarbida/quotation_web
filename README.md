@@ -1,7 +1,16 @@
 # Quotation-to-Excel Automation System
 
-A small private web application that turns an ERP quotation PDF into the company Excel
-monitoring workbook, with a mandatory human review step in between.
+A web application that turns ERP quotation PDFs into an Excel monitoring workbook, with a
+mandatory human review step in between.
+
+**Live demo:** https://quotation-web-theta.vercel.app
+
+![Upload screen](docs/screenshots/upload.png)
+
+**My role:** Lead Full-Stack Developer and Project Manager.
+**Stack:** React, TypeScript, Vite, Python, FastAPI, pdfplumber, openpyxl.
+
+All client names, project names, quotation numbers and prices in this repository are invented.
 
 ```text
 ERP quotation PDF
@@ -18,7 +27,7 @@ Confirm
       ↓
 Excel monitoring workbook (.xlsx)
       ↓
-Saved to OneDrive and shared with coworkers as viewers
+Saved by the user to OneDrive and shared with coworkers as viewers
 ```
 
 The guiding rule: **PDF → Extract → Preview/Edit → Confirm → Excel**. The system removes
@@ -57,7 +66,7 @@ start date and status stay under human control.
 │   │   │   ├── quotation_service.py
 │   │   │   └── errors.py        # domain errors
 │   │   └── excel/
-│   │       └── base.py          # WorkbookGenerator protocol (not implemented yet)
+│   │       └── base.py          # WorkbookGenerator protocol
 │   ├── tests/                   # unit, parser, service and API tests
 │   ├── requirements.txt          # runtime dependencies (pinned)
 │   ├── requirements-dev.txt      # dev/test dependencies
@@ -180,24 +189,22 @@ GitHub Actions runs the same commands on every push and pull request.
 
 ## Current state
 
-Architecture and data contracts are in place, plus a first working parser and
-the four screens that let a person check what it read. The Excel generator is
-not built yet.
+The flow works end to end: upload a PDF, check and correct the extracted values, add the
+quotation to the session, and generate one consolidated Excel workbook. An existing monitoring
+workbook can be imported to continue its sequence numbering.
 
 Backend
 
 - `GET /api/health`
-- `POST /api/quotations/parse` — PDF in, `QuotationPreview` out
-- `WorkbookGenerator` is an interface only; the endpoint is added with the
-  implementation
+- `POST /api/quotations/parse`: PDF in, `QuotationPreview` out
+- `POST /api/quotations/generate-excel` and `generate-consolidated-excel`: workbook out
+- Monitoring workbook import
 
 Frontend
 
-- Upload → read → review/correct → confirm, on one page
-- API client, typed endpoints, and a tested reducer for preview/edit state
-- Every field the parser was unsure of is marked on the review screen and
-  editable
-- Confirming is a placeholder: it does not generate Excel yet
+- Upload, review and correct, confirm, and download on one page
+- Every field the parser was unsure of is marked and editable
+- Session list with duplicate protection
 
 ### Parser status
 
